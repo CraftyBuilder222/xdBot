@@ -59,9 +59,9 @@ public:
 
     static void updateTPS();
 
-    static bool loadXDFile(std::filesystem::path path);
+    static bool loadXDFile(geode::utils::file::Path path);
 
-    static Macro XDtoGDR(std::filesystem::path path);
+    static Macro XDtoGDR(geode::utils::file::Path path);
 
     static void resetVariables();
 
