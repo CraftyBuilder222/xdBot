@@ -3,8 +3,6 @@
 
 #include <Geode/modify/CCTextInputNode.hpp>
 
-// Keybinds are now handled via built-in Geode keybind settings
-
 #include <random>
 
 class $modify(CCTextInputNode) {
@@ -34,7 +32,6 @@ const std::vector<IncompatibleMod> incompatibleMods {
   { "syzzi.click_between_frames", true, { {"soft-toggle", false, true }, { "actual-delta", true } } },
   { "alphalaneous.click_after_frames", true, { { "soft-toggle", false, true } } },
   { "thesillydoggo.qolmod", true, { { "tps-bypass_enabled", true, false, true } } },
-  // { "zmx.cbf-lite", false, {  } }
 };
 
 bool Global::hasIncompatibleMods() {
@@ -58,11 +55,11 @@ bool Global::hasIncompatibleMods() {
   #ifdef GEODE_IS_WINDOWS
 
   if (Mod* mod = Loader::get()->getLoadedMod("tobyadd.gdh")) {
-    std::filesystem::path configPath = mod->getSaveDir() / "config.json";
+    auto configPath = mod->getSaveDir() / "config.json";
 	  using namespace nlohmann;
 
-    if (std::filesystem::exists(configPath)) {
-      std::ifstream jsonFile(configPath);
+    if (std::filesystem::exists(configPath.string())) {
+      std::ifstream jsonFile(configPath.string());
       if (jsonFile.is_open()) {
         json jsonData;
         jsonFile >> jsonData;
@@ -77,11 +74,11 @@ bool Global::hasIncompatibleMods() {
   #else
 
   if (Mod* mod = Loader::get()->getLoadedMod("tobyadd.gdh_mobile")) {
-    std::filesystem::path configPath = mod->getSaveDir() / "config.json";
+    auto configPath = mod->getSaveDir() / "config.json";
 	  using namespace nlohmann;
     
-    if (std::filesystem::exists(configPath)) {
-      std::ifstream jsonFile(configPath);
+    if (std::filesystem::exists(configPath.string())) {
+      std::ifstream jsonFile(configPath.string());
       if (jsonFile.is_open()) {
         json jsonData;
         jsonFile >> jsonData;
@@ -157,18 +154,14 @@ float Global::getTPS() {
 }
 
 int Global::getCurrentFrame(bool editor) {
-  // double levelTime;
   PlayLayer* pl = PlayLayer::get();
 
   if (!pl) {
     if (!editor) return 0;
-
-    // levelTime = GJBaseGameLayer::get()->m_gameState.m_levelTime;
   }
 
   auto& g = Global::get();
   int frame;
-  // levelTime = pl->m_gameState.m_levelTime;
 
   if (!g.macro.xdBotMacro && g.state == state::playing) {
     frame = pl->m_gameState.m_currentProgress;
@@ -185,8 +178,6 @@ int Global::getCurrentFrame(bool editor) {
 }
 
 void Global::updateKeybinds() {
-  // In Geode 5.x, keybinds for game buttons are managed by the engine
-  // We still track held buttons via CCKeyboardDispatcher hook
 }
 
 void Global::updateSeed(bool isRestart) {
@@ -335,11 +326,11 @@ $execute{
   }
 
   if (!g.mod->setSavedValue("defaults_set_12", true)) {
-    g.mod->setSettingValue<std::filesystem::path>("macros_folder", g.mod->getSaveDir() / "macros");
-    g.mod->setSettingValue<std::filesystem::path>("autosaves_folder", g.mod->getSaveDir() / "autosaves");
+    g.mod->setSettingValue("macros_folder", g.mod->getSaveDir() / "macros");
+    g.mod->setSettingValue("autosaves_folder", g.mod->getSaveDir() / "autosaves");
   }
 
-  #ifdef GEODE_IS_ANDROID
+  #if defined(GEODE_IS_ANDROID) || defined(GEODE_IS_IOS)
   
   if (!g.mod->setSavedValue("defaults_set_15", true))
     g.mod->setSavedValue("render_video_args", std::string(""));
@@ -378,7 +369,7 @@ $execute{
   }
 
   if (!g.mod->setSavedValue("defaults_set3", true)) {
-    g.mod->setSettingValue<std::filesystem::path>("render_folder", g.mod->getSaveDir() / "renders");
+    g.mod->setSettingValue("render_folder", g.mod->getSaveDir() / "renders");
     g.mod->setSavedValue("render_file_extension", std::string(".mp4"));
     g.mod->setSavedValue("render_sfx_volume", 1.f);
     g.mod->setSavedValue("render_music_volume", 1.f);
@@ -417,7 +408,7 @@ $execute{
     g.mod->setSavedValue("menu_pause_on_open", false);
     g.mod->setSavedValue("menu_show_cursor", true);
 
-    #ifdef GEODE_IS_ANDROID
+    #if defined(GEODE_IS_ANDROID) || defined(GEODE_IS_IOS)
     g.mod->setSavedValue("menu_show_cursor", false);
     #endif
 
@@ -463,5 +454,5 @@ $execute{
 
   g.macro.author = "N/A";
   g.macro.description = "N/A";
-  g.macro.gameVersion = 2.2081;
+  g.macro.gameVersion = 2.2091;
 };
