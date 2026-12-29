@@ -5,7 +5,7 @@ std::string Utils::narrow(const wchar_t* str) {
         return "";
     }
 
-#ifdef GEODE_IS_ANDROID
+#if defined(GEODE_IS_ANDROID) || defined(GEODE_IS_IOS)
     std::string result;
     size_t len = wcslen(str);
     
@@ -44,7 +44,7 @@ std::string Utils::narrow(const wchar_t* str) {
 }
 
 std::wstring Utils::widen(const char* str) {
-#ifdef GEODE_IS_ANDROID
+#if defined(GEODE_IS_ANDROID) || defined(GEODE_IS_IOS)
 
     std::wstring result;
     result.reserve(strlen(str));
@@ -118,7 +118,7 @@ std::time_t Utils::getFileCreationTime(const std::filesystem::path& path) {
 
     return ull.QuadPart / 10000000ULL - 11644473600ULL;
 #endif
-    std::time_t ret;
+    std::time_t ret{};
     return ret;
 }
 
